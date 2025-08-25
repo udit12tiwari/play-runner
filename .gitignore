@@ -1,0 +1,12 @@
+# Node, Python, etc (repo is static but helpful to ignore common files)
+node_modules/
+.vscode/
+.DS_Store
+*.log
+
+# GitHub Actions artifacts
+.github/workflows/**/artifact
+
+# OS files
+Thumbs.db
+
