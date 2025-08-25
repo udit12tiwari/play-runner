@@ -103,6 +103,7 @@
             <button class="btn primary" id="startBtn" type="button">Start</button>
           </div>
           <p class="hint">Tip: collect orbs to boost score. Difficulty ramps up automatically.</p>
+          <p class="hint">Desktop: <b>Space</b> / <b>Up</b> = jump, <b>Down</b> = slide (hold)</p>
         </div>
       </section>
 
@@ -178,6 +179,12 @@
     const muteBtn = document.getElementById('muteBtn');
     const summaryEl = document.getElementById('summary');
 
+  // For demo / screenshot mode: show only the Game Over panel on load
+  // Hide start UI and HUD, reveal the over panel. Remove or comment these lines to restore normal start screen.
+  startPanel.hidden = true;
+  document.getElementById('hud').hidden = true;
+  overPanel.hidden = false;
+
     // Skins
     const skinDefs = [
       { name:'Cyan', pc:'#56d1ff', sc:'#112233', trail:'#9be7ff' },
@@ -241,6 +248,32 @@
     let pressTime = 0;
     canvas.addEventListener('pointerdown', e=>{ e.preventDefault(); pressTime = performance.now(); onPointerDown(); });
     window.addEventListener('pointerup', e=>{ e.preventDefault(); const dt = performance.now()-pressTime; if(dt < 180) onQuickTap(); onPointerUp(); });
+    // --- Keyboard Controls (Desktop) ---
+    // Use the existing input helpers so behavior matches pointer controls.
+    window.addEventListener('keydown', e => {
+      if(e.repeat) return; // ignore held key repeat events
+      if(e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW'){
+        // Trigger the same quick-tap jump logic used by pointer input
+        onQuickTap();
+        e.preventDefault();
+        return;
+      }
+      if(e.code === 'ArrowDown' || e.code === 'KeyS'){
+        // Start sliding while key is held
+        onPointerDown();
+        e.preventDefault();
+        return;
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      if(e.code === 'ArrowDown' || e.code === 'KeyS'){
+        // Stop sliding when key released
+        onPointerUp();
+        e.preventDefault();
+        return;
+      }
+    });
 
     // Start buttons
     startBtn.addEventListener('click', startGame);
